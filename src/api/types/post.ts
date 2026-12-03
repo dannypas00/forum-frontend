@@ -5,8 +5,9 @@ export interface Post {
   title: string
   /** Post body as HTML. */
   body: string
-  createdAt: Date
-  updatedAt: Date
+  /** Unset when the backend doesn't track timestamps (e.g. Spring). */
+  createdAt?: Date
+  updatedAt?: Date
 }
 
 export interface CreatePostInput {

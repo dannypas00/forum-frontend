@@ -1,5 +1,4 @@
 import type { ApiConnector, PostsConnector } from '../../ApiConnector'
-import { NotImplementedError } from '../../errors'
 import type {
   CreatePostInput,
   EditPostInput,
@@ -8,32 +7,63 @@ import type {
   Post,
   PostId,
 } from '../../types'
+import { toCreateRequest, toPathId, toPost, toUpdateRequest } from './mappers'
+import { SpringClient, type SpringClientOptions } from './SpringClient'
+import type { SpringPost } from './types'
 
-// TODO: implement the HTTP calls to the Spring backend here, and map Spring's
-// responses onto our `Post`/`Page` types (e.g. in a `mappers.ts` next to this file).
+const POSTS = '/api/v1/posts/'
+const DEFAULT_PER_PAGE = 20
+
 export class SpringPostsConnector implements PostsConnector {
-  async index(_request?: PageRequest): Promise<Page<Post>> {
-    throw new NotImplementedError('Spring: posts.index')
+  constructor(private readonly client: SpringClient) {}
+
+  /** The backend returns every post at once, so pagination happens here. */
+  async index(request: PageRequest = {}): Promise<Page<Post>> {
+    const page = Math.max(1, Math.floor(request.page ?? 1))
+    const perPage = Math.max(1, Math.floor(request.perPage ?? DEFAULT_PER_PAGE))
+    const posts = (await this.client.get<SpringPost[] | null>(POSTS)) ?? []
+    const start = (page - 1) * perPage
+    return {
+      items: posts.slice(start, start + perPage).map(toPost),
+      page,
+      perPage,
+      total: posts.length,
+    }
   }
 
-  async show(_id: PostId): Promise<Post> {
-    throw new NotImplementedError('Spring: posts.show')
+  async show(id: PostId): Promise<Post> {
+    return toPost(await this.client.get<SpringPost>(`${POSTS}${toPathId(id)}`))
   }
 
-  async create(_input: CreatePostInput): Promise<Post> {
-    throw new NotImplementedError('Spring: posts.create')
+  async create(input: CreatePostInput): Promise<Post> {
+    return toPost(await this.client.post<SpringPost>(POSTS, toCreateRequest(input)))
   }
 
-  async edit(_id: PostId, _input: EditPostInput): Promise<Post> {
-    throw new NotImplementedError('Spring: posts.edit')
+  async edit(id: PostId, input: EditPostInput): Promise<Post> {
+    return toPost(
+      await this.client.put<SpringPost>(`${POSTS}${toPathId(id)}`, toUpdateRequest(input)),
+    )
   }
 
-  async delete(_id: PostId): Promise<void> {
-    throw new NotImplementedError('Spring: posts.delete')
+  async delete(id: PostId): Promise<void> {
+    await this.client.delete<unknown>(`${POSTS}${toPathId(id)}`)
+  }
+}
+
+function optionsFromEnv(): SpringClientOptions {
+  const env = import.meta.env
+  return {
+    baseUrl: env.VITE_SPRING_BASE_URL,
+    username: env.VITE_SPRING_USERNAME,
+    password: env.VITE_SPRING_PASSWORD,
   }
 }
 
 export class SpringConnector implements ApiConnector {
   readonly name = 'Spring'
-  readonly posts: PostsConnector = new SpringPostsConnector()
+  readonly posts: PostsConnector
+
+  constructor(options: SpringClientOptions = optionsFromEnv()) {
+    this.posts = new SpringPostsConnector(new SpringClient(options))
+  }
 }
