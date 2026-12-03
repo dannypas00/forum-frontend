@@ -1,13 +1,45 @@
 <template>
-  <div class="flex flex-col justify-center text-center w-screen h-screen">
-    <h1 class="text-xl">You did it!</h1>
-    <p class="text-neutral-500">
-      Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-      documentation
-    </p>
-  </div>
+  <header class="border-b">
+    <div class="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+      <RouterLink to="/" class="text-lg font-semibold">{{ appName }}</RouterLink>
+
+      <NavigationMenu :viewport="false">
+        <NavigationMenuList>
+          <NavigationMenuItem v-for="link in links" :key="link.to">
+            <NavigationMenuLink
+              as-child
+              :active="route.path === link.to"
+              :class="navigationMenuTriggerStyle()"
+            >
+              <RouterLink :to="link.to">{{ link.label }}</RouterLink>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+      </NavigationMenu>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-8">
+    <RouterView />
+  </main>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { useRoute } from 'vue-router'
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  navigationMenuTriggerStyle,
+} from '@/components/ui/navigation-menu'
 
-<style scoped></style>
+const appName = `${import.meta.env.VITE_BACKEND_TYPE ?? 'Unknown'} Forum`
+
+const route = useRoute()
+
+const links = [
+  { to: '/', label: 'Home' },
+  { to: '/new', label: 'New post' },
+]
+</script>

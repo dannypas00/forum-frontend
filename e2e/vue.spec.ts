@@ -1,8 +1,14 @@
 import { test, expect } from '@playwright/test'
 
-// See here how to get started:
-// https://playwright.dev/docs/intro
-test('visits the app root url', async ({ page }) => {
+test('home page shows the empty post list', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('h1')).toHaveText('You did it!')
+  await expect(page.getByRole('heading', { name: 'Posts' })).toBeVisible()
+  await expect(page.getByText('No posts yet')).toBeVisible()
+})
+
+test('new post button navigates to /new', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('main').getByRole('link', { name: 'New post' }).click()
+  await expect(page).toHaveURL(/\/new$/)
+  await expect(page.getByRole('heading', { name: 'New post' })).toBeVisible()
 })
