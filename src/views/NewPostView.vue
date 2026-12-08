@@ -117,8 +117,8 @@ async function submit() {
 
   submitting.value = true
   try {
-    await api.posts.create({ title: title.value.trim(), body: body.value })
-    await router.push('/')
+    const post = await api.posts.create({ title: title.value.trim(), body: body.value })
+    await router.push({ name: 'post', params: { id: post.id } })
   } catch (error) {
     console.error(error)
     submitError.value = "Your post couldn't be published. Please try again."

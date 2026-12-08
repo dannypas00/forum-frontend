@@ -6,6 +6,12 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomeView },
     { path: '/new', name: 'new-post', component: () => import('@/views/NewPostView.vue') },
+    {
+      path: '/posts/:id',
+      name: 'post',
+      component: () => import('@/views/PostView.vue'),
+      props: true,
+    },
   ],
 })
 

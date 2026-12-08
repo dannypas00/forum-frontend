@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
-// The e2e server runs without VITE_BACKEND_TYPE, so the log connector is active
-// and "sends" requests by logging them to the console.
+// The e2e server runs without VITE_BACKEND_TYPE, so the log connector is active:
+// it "sends" requests by logging them to the console and keeps posts in memory.
 
 test('new post page shows the post form', async ({ page }) => {
   await page.goto('/new')
@@ -49,7 +49,8 @@ test('publishing sends the title and HTML body to the API', async ({ page }) => 
     title: 'Hello forum',
     body: '<p><strong>Bold words</strong> and plain text</p>',
   })
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/posts\/[^/]+$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Hello forum' })).toBeVisible()
 })
 
 test('cancelling asks for confirmation and keeps the post when declined', async ({ page }) => {

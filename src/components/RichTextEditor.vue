@@ -67,7 +67,6 @@
 import type { Component, HTMLAttributes } from 'vue'
 import { onBeforeUnmount, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
-import StarterKit from '@tiptap/starter-kit'
 import { Placeholder } from '@tiptap/extensions'
 import {
   Bold,
@@ -86,6 +85,7 @@ import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Toggle } from '@/components/ui/toggle'
+import { postExtensions } from '@/lib/postContent'
 
 const props = defineProps<{
   /** Id of the editable element, so labels and error messages can reference it. */
@@ -119,7 +119,7 @@ function attributes(): Record<string, string> {
 const editor = useEditor({
   content: model.value,
   extensions: [
-    StarterKit.configure({ heading: { levels: [2, 3] }, link: false }),
+    ...postExtensions,
     Placeholder.configure({ placeholder: () => props.placeholder ?? '' }),
   ],
   editorProps: { attributes: attributes() },

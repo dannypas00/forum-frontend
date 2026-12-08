@@ -1,6 +1,9 @@
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 
+/** The e2e server's port: `vite preview` on CI, a dedicated dev server locally. */
+const PORT = process.env.CI ? 4173 : 5179
+
 /**
  * Read environment variables from file.
  * https://github.com/motdotla/dotenv
@@ -34,7 +37,7 @@ export default defineConfig({
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 0,
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
+    baseURL: `http://localhost:${PORT}`,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -101,10 +104,16 @@ export default defineConfig({
     /**
      * Use the dev server by default for faster feedback loop.
      * Use the preview server on CI for more realistic testing.
-     * Playwright will re-use the local server if there is already a dev-server running.
+     *
+     * The tests expect the log connector, so the server gets its own port and an
+     * empty VITE_BACKEND_TYPE (which overrides `.env`). A dev server you started
+     * yourself on 5173 may be pointed at a real backend and is never reused.
      */
-    command: process.env.CI ? 'npm run preview' : 'npm run dev',
-    port: process.env.CI ? 4173 : 5173,
+    command: process.env.CI
+      ? 'npm run preview'
+      : `npm run dev -- --port ${PORT} --strictPort --bypass-lock`,
+    port: PORT,
+    env: { VITE_BACKEND_TYPE: '' },
     reuseExistingServer: !process.env.CI,
   },
 })
